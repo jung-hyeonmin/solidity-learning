@@ -2,12 +2,16 @@
 pragma solidity ^0.8.28;
 
 contract MyToken {
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Approval(address indexed spender, uint256 amount);
+
     string public name;
     string public symbol;
     uint8 public decimals; // 1 ETH == 1*10^18, 1 Wei = 1*10^-18
 
     uint256 public totalSupply; // 전체 몇개 발행
     mapping(address => uint256) public balanceOf; // 누가 얼마를 가지고 있는지 확인하는 용도
+    mapping(address => mapping(address => uint256)) allowance;
 
     constructor(
         string memory _name,
@@ -23,9 +27,25 @@ contract MyToken {
         _mint(_amount * 10 ** 18, msg.sender); // 1 MT
     }
 
+    function approve(address spender, uint256 amount) external {
+        allowance[msg.sender][spender] = amount;
+        emit Approval(spender, amount);
+    }
+
+    function transferFrom(address from, address to, uint256 amount) external {
+        address spender = msg.sender;
+        require(allowance[from][spender] >= amount, "insufficient allowance");
+        allowance[from][spender] -= amount;
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
+        emit Transfer(from, to, amount);
+    }
+
     function _mint(uint256 amount, address owner) internal {
         totalSupply += amount;
         balanceOf[owner] += amount;
+
+        emit Transfer(address(0), owner, amount);
     }
 
     function transfer(uint256 amount, address to) external {
@@ -33,17 +53,19 @@ contract MyToken {
 
         balanceOf[msg.sender] -= amount;
         balanceOf[to] += amount;
+
+        emit Transfer(msg.sender, to, amount);
     }
 
-    //     function totalSupply() external view returns (uint256) {
-    //         return totalSupply;
-    //     }
+    /* 
+    approve
+    - allow spender address to send my token
+    transferFrom
+    - spender: owner -> target address
 
-    //     function balanceOf(address owner) external view returns (uint256) {
-    //         return balanceOf[owner];
-    //     }
+    * token owner --> bank contract
+    * token owner --> router contract --> bank contract
+    * token owner --> router contract --> bank contrcat(multi contract)
 
-    //     function name() external view returns (string memory) {
-    //         return name;
-    //     }
+    */
 }
