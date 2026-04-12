@@ -75,4 +75,58 @@ describe("My Token", () => {
       ).to.be.revertedWith("insufficient balance");
     });
   });
+  describe("TransformerFrom", () => {
+    it("should emit Approval event", async () => {
+      const signer1 = signers[1];
+      await expect(
+        myTokenC.approve(
+          signer1.address,
+          hre.ethers.parseUnits("10", decimals),
+        ),
+      )
+        .to.emit(myTokenC, "Approval")
+        .withArgs(signer1.address, hre.ethers.parseUnits("10", decimals));
+    });
+    it("should be reverted with insufficient allowance error", async () => {
+      const signer0 = signers[0];
+      const signer1 = signers[1];
+      await expect(
+        myTokenC
+          .connect(signer1)
+          .transferFrom(
+            signer0.address,
+            signer1.address,
+            hre.ethers.parseUnits("1", decimals),
+          ),
+      ).to.be.revertedWith("insufficient allowance");
+    });
+    it("should transfer tokens from signer0 to signer1 after approval", async () => {
+      const signer0 = signers[0];
+      const signer1 = signers[1];
+      const transferAmount = hre.ethers.parseUnits("40", decimals);
+
+      // 1. signer1에게 signer0 자산 이동 권한 주기
+      await expect(myTokenC.approve(signer1.address, transferAmount))
+        .to.emit(myTokenC, "Approval")
+        .withArgs(signer1.address, transferAmount);
+
+      // 2. signer1이 signer0의 토큰을 signer1에게 전송
+      await expect(
+        myTokenC
+          .connect(signer1)
+          .transferFrom(signer0.address, signer1.address, transferAmount),
+      )
+        .to.emit(myTokenC, "Transfer")
+        .withArgs(signer0.address, signer1.address, transferAmount);
+
+      // 3. balance 확인
+      expect(await myTokenC.balanceOf(signer0.address)).to.equal(
+        hre.ethers.parseUnits("60", decimals),
+      );
+
+      expect(await myTokenC.balanceOf(signer1.address)).to.equal(
+        hre.ethers.parseUnits("40", decimals),
+      );
+    });
+  });
 });
