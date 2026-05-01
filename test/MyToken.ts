@@ -2,9 +2,7 @@ import hre from "hardhat";
 import { expect } from "chai";
 import { MyToken } from "../typechain-types";
 import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
-
-const MINTINGaMOUNT = 100n;
-const DECIMALS = 18n;
+import { DECIMALS, MINTINGAMOUNT } from "./constants";
 
 describe("My Token", () => {
   let myTokenC: MyToken;
@@ -15,7 +13,7 @@ describe("My Token", () => {
       "MyToken",
       "MT",
       DECIMALS,
-      MINTINGaMOUNT,
+      MINTINGAMOUNT,
     ]);
   });
   describe("Basic state value check", () => {
@@ -30,7 +28,7 @@ describe("My Token", () => {
     });
     it("should return 100MT totalSupply", async () => {
       expect(await myTokenC.totalSupply()).equal(
-        MINTINGaMOUNT * 10n ** DECIMALS,
+        MINTINGAMOUNT * 10n ** DECIMALS,
       );
     });
   });
@@ -40,7 +38,7 @@ describe("My Token", () => {
     it("should return 1MT balance for signer 0", async () => {
       const signer0 = signers[0];
       expect(await myTokenC.balanceOf(signer0)).equal(
-        MINTINGaMOUNT * 10n ** DECIMALS,
+        MINTINGAMOUNT * 10n ** DECIMALS,
       );
     });
   });
@@ -69,7 +67,7 @@ describe("My Token", () => {
       const signer1 = signers[1];
       await expect(
         myTokenC.transfer(
-          hre.ethers.parseUnits((MINTINGaMOUNT + 1n).toString(), DECIMALS),
+          hre.ethers.parseUnits((MINTINGAMOUNT + 1n).toString(), DECIMALS),
           signer1.address,
         ),
       ).to.be.revertedWith("insufficient balance");
