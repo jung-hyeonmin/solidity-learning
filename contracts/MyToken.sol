@@ -11,7 +11,7 @@ contract MyToken {
 
     uint256 public totalSupply; // 전체 몇개 발행
     mapping(address => uint256) public balanceOf; // 누가 얼마를 가지고 있는지 확인하는 용도
-    mapping(address => mapping(address => uint256)) allowance;
+    mapping(address => mapping(address => uint256)) public allowance;
 
     constructor(
         string memory _name,
