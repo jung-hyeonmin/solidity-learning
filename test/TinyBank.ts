@@ -10,6 +10,11 @@ describe("TinyBank", () => {
   let tinyBankC: TinyBank;
   beforeEach(async () => {
     signers = await hre.ethers.getSigners();
+
+    const owner = signers[0];
+    const manager1 = signers[1];
+    const manager2 = signers[2];
+
     myTokenC = await hre.ethers.deployContract("MyToken", [
       "MyToken",
       "MT",
@@ -20,6 +25,9 @@ describe("TinyBank", () => {
       await myTokenC.getAddress(),
     ]);
     await myTokenC.setManager(tinyBankC.getAddress());
+
+    await tinyBankC.connect(owner).addManager(manager1.address);
+    await tinyBankC.connect(owner).addManager(manager2.address);
   });
   describe("initialized state check", () => {
     it("should return totalStaked 0", async () => {
@@ -79,7 +87,37 @@ describe("TinyBank", () => {
       const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
       await expect(
         tinyBankC.connect(hacker).setRewardPerBlock(rewardToChange),
-      ).to.be.revertedWith("You are not authorized to manage this contract");
+      ).to.be.revertedWith("You are not a manager");
+    });
+
+    it("Should revert when not all managers confirmed", async () => {
+      const manager0 = signers[0];
+      const manager1 = signers[1];
+
+      const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
+
+      await tinyBankC.connect(manager0).confirm();
+      await tinyBankC.connect(manager1).confirm();
+
+      await expect(
+        tinyBankC.connect(manager0).setRewardPerBlock(rewardToChange),
+      ).to.be.revertedWith("Not all confirmed yet");
+    });
+
+    it("Should change rewardPerBlock after all managers confirmed", async () => {
+      const manager0 = signers[0];
+      const manager1 = signers[1];
+      const manager2 = signers[2];
+
+      const rewardToChange = hre.ethers.parseUnits("10000", DECIMALS);
+
+      await tinyBankC.connect(manager0).confirm();
+      await tinyBankC.connect(manager1).confirm();
+      await tinyBankC.connect(manager2).confirm();
+
+      await expect(
+        tinyBankC.connect(manager0).setRewardPerBlock(rewardToChange),
+      ).to.not.be.reverted;
     });
   });
 });

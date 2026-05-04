@@ -60,10 +60,13 @@ contract TinyBank is ManagedAccess {
         lastClaimedBlock[to] = block.number;
         _; // caller's code
     }
-
-    function setRewardPerBlock(uint256 _amount) external onlyManager {
+    // 과제 구현 부분
+    function setRewardPerBlock(uint256 _amount) external onlyAllConfirmed {
         rewardPerBlock = _amount;
     }
+    // function setRewardPerBlock(uint256 _amount) external onlyManager {
+    //     rewardPerBlock = _amount;
+    // }
 
     function stake(uint256 _amount) external updateReward(msg.sender) {
         require(_amount >= 0, "cannot stake 0 amount");

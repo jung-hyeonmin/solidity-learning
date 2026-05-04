@@ -22,7 +22,7 @@ contract MyToken is ManagedAccess {
         uint256 _amount
     ) ManagedAccess(msg.sender, msg.sender) {
         owner = msg.sender;
-        manager = msg.sender;
+        // manager = msg.sender;
         name = _name;
         symbol = _symbol;
         decimals = _decimal;
@@ -50,7 +50,8 @@ contract MyToken is ManagedAccess {
     }
 
     function setManager(address _manager) external onlyOwner {
-        manager = _manager;
+        // managers = _manager;
+        _addManager(_manager);
     }
 
     function _mint(uint256 amount, address to) internal {
